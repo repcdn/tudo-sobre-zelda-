@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Legend of Zelda — Arquivo de Hyrule</title>
+  <!-- Fontes estilo medieval/Zelda -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Tema 1: Pergaminho de Hyrule (Claro/Dourado) */
+      --bg-color: #f4eedc;
+      --bg-pattern: radial-gradient(circle at 50% 20%, #fbf7eb 0%, #e6dcc0 100%);
+      --text-color: #2c2214;
+      --subtext-color: #5c4b32;
+      --border-color: #b89535;
+      --search-bg: rgba(255, 250, 235, 0.9);
+      --search-shadow: 0 4px 16px rgba(184, 149, 53, 0.35);
+      --btn-bg: #234d20;
+      --btn-text: #f7d96b;
+      --btn-border: #d4af37;
+      --card-bg: rgba(255, 251, 240, 0.85);
+      --gold-gradient: linear-gradient(180deg, #fff1a8 0%, #d4af37 45%, #8a6614 100%);
+      --gold-solid: #9e7618;
+      --accent-glow: rgba(212, 175, 55, 0.45);
+      --footer-bg: #1e2d1b;
+      --footer-text: #d4af37;
+    }
+
+    body.sheikah-mode {
+      /* Tema 2: Sheikah Slate (Escuro Ancestral + Dourado + Azul Sheikah) */
+      --bg-color: #0b131e;
+      --bg-pattern: radial-gradient(circle at 50% 15%, #16263b 0%, #070c14 100%);
+      --text-color: #f3d778;
+      --subtext-color: #c7b273;
+      --border-color: #d4af37;
+      --search-bg: rgba(15, 26, 42, 0.92);
+      --search-shadow: 0 0 20px rgba(0, 212, 255, 0.25), 0 0 10px rgba(212, 175, 55, 0.3);
+      --btn-bg: #132238;
+      --btn-text: #ffd966;
+      --btn-border: #d4af37;
+      --card-bg: rgba(16, 28, 46, 0.9);
+      --gold-gradient: linear-gradient(180deg, #fff6c4 0%, #f1c40f 50%, #9c7412 100%);
+      --gold-solid: #f1c40f;
+      --accent-glow: rgba(0, 212, 255, 0.4);
+      --footer-bg: #060a10;
+      --footer-text: #d4af37;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-color);
+      background-image: var(--bg-pattern);
+      color: var(--text-color);
+      font-family: 'Cinzel', Georgia, serif;
+      transition: all 0.35s ease;
+    }
+
+    /* Efeito de Texto Dourado Metálico */
+    .gold-text {
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+
+    /* HUD Superior (Corações, Rupees e Controles) */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hearts {
+      color: #e62e2e;
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      user-select: none;
+    }
+
+    .rupee-counter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gold-solid);
+      background: rgba(0, 0, 0, 0.15);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .rupee-gem {
+      color: #2ecc71;
+      font-size: 16px;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .navi-btn {
+      background: transparent;
+      border: 1px solid #4fc3f7;
+      color: #4fc3f7;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(79, 195, 247, 0.4);
+      animation: floatNavi 2.5s ease-in-out infinite;
+    }
+
+    @keyframes floatNavi {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .btn-theme {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-theme:hover {
+      box-shadow: 0 0 12px var(--accent-glow);
+      transform: scale(1.03);
+    }
+
+    /* Área Principal */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px;
+      width: 100%;
+    }
+
+    /* Triforce Interativa */
+    .triforce-wrapper {
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: transform 0.4s ease, filter 0.3s ease;
+      user-select: none;
+    }
+
+    .triforce-wrapper:hover {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.85));
+    }
+
+    .triforce-svg {
+      width: 78px;
+      height: 68px;
+    }
+
+    .subtitle-top {
+      font-size: 13px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--gold-solid);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .logo-title {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      font-size: clamp(34px, 6vw, 62px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.1;
+    }
+
+    /* Barra de Pesquisa Estilo Relíquia */
+    .search-box {
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      align-items: center;
+      background-color: var(--search-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 18px;
+      box-shadow: var(--search-shadow);
+      transition: all 0.25s;
+    }
+
+    .search-box:focus-within {
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .search-icon {
+      margin-right: 12px;
+      font-size: 18px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-color);
+      background: transparent;
+    }
+
+    .search-input::placeholder {
+      color: var(--subtext-color);
+      font-weight: 500;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .buttons button {
+      background-color: var(--btn-bg);
+      border: 1.5px solid var(--btn-border);
+      border-radius: 6px;
+      color: var(--btn-text);
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .buttons button:hover {
+      box-shadow: 0 0 14px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    /* Caixa de Segredos / Easter Eggs */
+    #secret-banner {
+      display: none;
+      margin-top: 20px;
+      max-width: 650px;
+      width: 100%;
+      background: rgba(20, 28, 22, 0.92);
+      border: 2px solid #ffd700;
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: #ffe885;
+      text-align: center;
+      font-size: 14px;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Atalhos Rápidos */
+    .quick-tags {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 760px;
+    }
+
+    .tag {
+      background-color: var(--card-bg);
+      color: var(--gold-solid);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tag:hover {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Resultados dos Detonados */
+    #results-container {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .results-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-solid);
+      letter-spacing: 0.5px;
+    }
+
+    .result-card {
+      background-color: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px 22px;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .result-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25), 0 0 12px var(--accent-glow);
+    }
+
+    .result-meta {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--subtext-color);
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold-solid);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .result-title:hover {
+      text-decoration: underline;
+    }
+
+    .result-desc {
+      font-family: Georgia, serif;
+      font-size: 14px;
+      color: var(--text-color);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .result-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .result-links a {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--btn-text);
+      background-color: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      padding: 6px 12px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .result-links a:hover {
+      box-shadow: 0 0 10px var(--accent-glow);
+      transform: scale(1.02);
+    }
+
+    /* Rodapé */
+    footer {
+      background-color: var(--footer-bg);
+      color: var(--footer-text);
+      border-top: 2px solid var(--border-color);
+      font-size: 12px;
+      margin-top: 40px;
+    }
+
+    .footer-top {
+      padding: 12px 24px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 24px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--footer-text);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="sheikah-mode">
+  <header>
+    <div class="hud-left">
+      <div class="hearts" title="Energia do Herói">♥♥♥♥♥♥♥♥♥♥</div>
+      <div class="rupee-counter" title="Colete Rupees explorando os guias!">
+        <span class="rupee-gem">◆</span>
+        <span id="rupee-count">000</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button type="button" class="navi-btn" id="navi-btn" title="Clique para falar com a Navi">
+        ✨ Hey! Listen!
+      </button>
+      <button type="button" class="btn-theme" id="theme-toggle">
+        📜 Modo Pergaminho
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Triforce Clicável (Easter Egg Sonoro!) -->
+    <div class="triforce-wrapper" id="triforce-easter-egg" title="Toque a Triforce...">
+      <svg class="triforce-svg" viewBox="0 0 100 88" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="triforceGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff6b3" />
+            <stop offset="50%" stop-color="#f1c40f" />
+            <stop offset="100%" stop-color="#9a7209" />
+          </linearGradient>
+        </defs>
+        <!-- Triângulo Superior (Poder) -->
+        <polygon points="50,2 26,44 74,44" fill="url(#triforceGold)" stroke="#6e4f04" stroke-width="1.5" />
+        <!-- Triângulo Inferior Esquerdo (Sabedoria) -->
+        <polygon points="26,44 2,86 50,86" fill="url(#triforceGold)" stroke="#6e4f04" stroke-width="1.5" />
+        <!-- Triângulo Inferior Direito (Coragem) -->
+        <polygon points="74,44 50,86 98,86" fill="url(#triforceGold)" stroke="#6e4f04" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <div class="subtitle-top">The Legend of</div>
+    <h1 class="logo-title gold-text">ZELDA ARCHIVE</h1>
+
+    <form class="search-box" id="search-form">
+      <span class="search-icon">🗡️</span>
+      <input
+        type="text"
+        class="search-input"
+        id="search-input"
+        placeholder="Busque um jogo, masmorra ou segredo (ex: Breath, Ocarina, ZELDA)..."
+        autocomplete="off"
+      />
+    </form>
+
+    <div class="buttons">
+      <button type="button" id="btn-search">Consultar Oráculo</button>
+      <button type="button" id="btn-all">Todos os 19 Pergaminhos</button>
+    </div>
+
+    <!-- Banner de Easter Eggs -->
+    <div id="secret-banner"></div>
+
+    <div class="quick-tags">
+      <span class="tag" onclick="quickSearch('Breath of the Wild')">Breath of the Wild</span>
+      <span class="tag" onclick="quickSearch('Tears of the Kingdom')">Tears of the Kingdom</span>
+      <span class="tag" onclick="quickSearch('Ocarina of Time')">Ocarina of Time</span>
+      <span class="tag" onclick="quickSearch('Majora\'s Mask')">Majora's Mask</span>
+      <span class="tag" onclick="quickSearch('Twilight Princess')">Twilight Princess</span>
+      <span class="tag" onclick="quickSearch('A Link to the Past')">A Link to the Past</span>
+    </div>
+
+    <section id="results-container"></section>
+  </main>
+
+  <footer>
+    <div class="footer-top">
+      "IT'S DANGEROUS TO GO ALONE! TAKE THIS." — Biblioteca Real de Hyrule
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-links">
+        <a href="https://www.zeldadungeon.net/walkthroughs/" target="_blank" rel="noopener">Zelda Dungeon</a>
+        <a href="https://zelda.fandom.com/pt-br/wiki/Zelda_Wiki" target="_blank" rel="noopener">Zelda Wiki PT-BR</a>
+        <a href="https://www.zeldamaps.com/" target="_blank" rel="noopener">Mapas Interativos</a>
+      </div>
+      <div class="footer-links">
+        <a href="#" onclick="triggerSecret('Dica: Clique na Triforce dourada acima do título ou digite ZELDA na busca!'); return false;">
+          Segredos da Triforce
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const zeldaGames = [
+      {
+        title: "The Legend of Zelda (1986)",
+        console: "NES",
+        desc: "O clássico original que deu início à lenda. Guia completo das 9 masmorras (First & Second Quest), localização de todos os Heart Containers e itens secretos.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/the-legend-of-zelda-walkthrough/" },
+          { label: "Mapa do Overworld", url: "https://www.zeldadungeon.net/the-legend-of-zelda-walkthrough/overworld-map/" }
+        ]
+      },
+      {
+        title: "Zelda II: The Adventure of Link (1987)",
+        console: "NES",
+        desc: "Aventura em rolagem lateral com sistema de níveis e magias. Passo a passo pelos 6 Palácios e o Grande Palácio final.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/zelda-ii-the-adventure-of-link-walkthrough/" },
+          { label: "Magias e Heart Containers", url: "https://www.zeldadungeon.net/zelda-ii-the-adventure-of-link-walkthrough/heart-containers/" }
+        ]
+      },
+      {
+        title: "A Link to the Past (1991)",
+        console: "SNES / GBA",
+        desc: "Exploração entre Light World e Dark World. Guia passo a passo de todos os templos, Pieces of Heart, garrafas e upgrades da Master Sword.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/" },
+          { label: "Todos os Pieces of Heart", url: "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/heart-pieces/" }
+        ]
+      },
+      {
+        title: "Link's Awakening (1993 / 2019 Remake)",
+        console: "Game Boy / Switch",
+        desc: "Detonado da Ilha Koholint, ordem dos 8 Instrumentos das Sereias, troca de itens e localização de todas as Secret Seashells.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/links-awakening-walkthrough/" },
+          { label: "Secret Seashells", url: "https://www.zeldadungeon.net/links-awakening-walkthrough/secret-seashells/" }
+        ]
+      },
+      {
+        title: "Ocarina of Time (1998 / 3DS)",
+        console: "Nintendo 64 / 3DS",
+        desc: "A jornada épica através do tempo. Passo a passo dos templos (incluindo o Templo da Água), músicas da Ocarina, todas as 100 Gold Skulltulas e Biggoron's Sword.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/ocarina-of-time-walkthrough/" },
+          { label: "100 Gold Skulltulas", url: "https://www.zeldadungeon.net/ocarina-of-time-walkthrough/gold-skulltulas/" },
+          { label: "Músicas da Ocarina", url: "https://www.zeldadungeon.net/ocarina-of-time-walkthrough/ocarina-songs/" }
+        ]
+      },
+      {
+        title: "Majora's Mask (2000 / 3DS)",
+        console: "Nintendo 64 / 3DS",
+        desc: "Detonado do ciclo de 3 dias em Termina, os 4 templos principais e guia detalhado para conseguir todas as 24 máscaras (incluindo Fierce Deity's Mask).",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/majoras-mask-walkthrough/" },
+          { label: "Todas as 24 Máscaras", url: "https://www.zeldadungeon.net/majoras-mask-walkthrough/masks/" }
+        ]
+      },
+      {
+        title: "Oracle of Seasons & Oracle of Ages (2001)",
+        console: "Game Boy Color",
+        desc: "Guias completos para ambos os jogos interligados, troca de senhas (Linked Game), anéis mágicos e chefes secretos.",
+        links: [
+          { label: "Oracle of Seasons", url: "https://www.zeldadungeon.net/oracle-of-seasons-walkthrough/" },
+          { label: "Oracle of Ages", url: "https://www.zeldadungeon.net/oracle-of-ages-walkthrough/" }
+        ]
+      },
+      {
+        title: "The Wind Waker (2002 / HD)",
+        console: "GameCube / Wii U",
+        desc: "Navegação pelo Grande Mar, guia dos templos, mapa de todos os 49 quadrantes, Triforce Charts e missões secundárias em Windfall Island.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/the-wind-waker-walkthrough/" },
+          { label: "Mapa do Grande Mar", url: "https://www.zeldadungeon.net/the-wind-waker-walkthrough/sea-chart/" }
+        ]
+      },
+      {
+        title: "Four Swords & Four Swords Adventures (2002 / 2004)",
+        console: "GBA / GameCube",
+        desc: "Guia completo das fases cooperativas, coleta de Force Gems e chefes de cada estágio.",
+        links: [
+          { label: "Detonado Four Swords Adventures", url: "https://www.zeldadungeon.net/four-swords-adventures-walkthrough/" }
+        ]
+      },
+      {
+        title: "The Minish Cap (2004)",
+        console: "Game Boy Advance",
+        desc: "Passo a passo encolhendo com Ezlo, localização de todos os Elementos, fusão de Kinstones e todos os Tiger Scrolls.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/the-minish-cap-walkthrough/" },
+          { label: "Guia de Kinstones", url: "https://www.zeldadungeon.net/the-minish-cap-walkthrough/kinstone-fusions/" }
+        ]
+      },
+      {
+        title: "Twilight Princess (2006 / HD)",
+        console: "GameCube / Wii / Wii U",
+        desc: "Detonado completo do Reino do Crepúsculo, Hidden Skills, localização das 60 Poe Souls, Golden Bugs e Cave of Ordeals.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/twilight-princess-walkthrough/" },
+          { label: "60 Poe Souls", url: "https://www.zeldadungeon.net/twilight-princess-walkthrough/poe-souls/" }
+        ]
+      },
+      {
+        title: "Phantom Hourglass (2007)",
+        console: "Nintendo DS",
+        desc: "Guia de navegação, dicas para atravessar o Temple of the Ocean King sem perder tempo, Spirit Gems e peças de navio.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/phantom-hourglass-walkthrough/" }
+        ]
+      },
+      {
+        title: "Spirit Tracks (2009)",
+        console: "Nintendo DS",
+        desc: "Passo a passo pelos trilhos de Nova Hyrule, andares da Tower of Spirits, Force Gems e duetos na Spirit Flute.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/spirit-tracks-walkthrough/" }
+        ]
+      },
+      {
+        title: "Skyward Sword (2011 / HD)",
+        console: "Wii / Switch",
+        desc: "As origens da Master Sword. Detonado completo de Skyloft e da superfície, Gratitude Crystals e Goddess Cubes.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/skyward-sword-walkthrough/" },
+          { label: "Gratitude Crystals", url: "https://www.zeldadungeon.net/skyward-sword-walkthrough/gratitude-crystals/" }
+        ]
+      },
+      {
+        title: "A Link Between Worlds (2013)",
+        console: "Nintendo 3DS",
+        desc: "Exploração entre Hyrule e Lorule, ordem livre das masmorras, aluguel de itens do Ravio e localização dos 100 Maiamais.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/a-link-between-worlds-walkthrough/" },
+          { label: "100 Maiamais", url: "https://www.zeldadungeon.net/a-link-between-worlds-walkthrough/maiamais/" }
+        ]
+      },
+      {
+        title: "Tri Force Heroes (2015)",
+        console: "Nintendo 3DS",
+        desc: "Guia das 32 fases dos Drablands, estratégias para chefes e materiais para fabricar todas as roupas.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/tri-force-heroes-walkthrough/" }
+        ]
+      },
+      {
+        title: "Breath of the Wild (2017)",
+        console: "Wii U / Switch",
+        desc: "Detonado completo das 4 Divine Beasts, todas as 120 Shrines, memórias capturadas (Captured Memories), Master Sword e DLCs.",
+        links: [
+          { label: "Detonado Principal", url: "https://www.zeldadungeon.net/breath-of-the-wild-walkthrough/" },
+          { label: "Mapa Interativo (Shrines & Koroks)", url: "https://www.zeldadungeon.net/breath-of-the-wild-interactive-map/" },
+          { label: "Guia das Memórias", url: "https://www.zeldadungeon.net/breath-of-the-wild-walkthrough/captured-memories/" }
+        ]
+      },
+      {
+        title: "Tears of the Kingdom (2023)",
+        console: "Nintendo Switch",
+        desc: "Guia completo das Ilhas do Céu, Superfície e Profundezas (Depths). Todas as 152 Shrines, 120 Lightroots, Dragon's Tears e templos.",
+        links: [
+          { label: "Detonado Principal", url: "https://www.zeldadungeon.net/tears-of-the-kingdom-walkthrough/" },
+          { label: "Mapa Interativo", url: "https://www.zeldadungeon.net/tears-of-the-kingdom-interactive-map/" },
+          { label: "Dragon's Tears", url: "https://www.zeldadungeon.net/tears-of-the-kingdom-walkthrough/the-dragons-tears/" }
+        ]
+      },
+      {
+        title: "Echoes of Wisdom (2024)",
+        console: "Nintendo Switch",
+        desc: "Aventura protagonizada pela Princesa Zelda. Lista completa de Echoes, rifts do Still World, Heart Pieces e missões secundárias.",
+        links: [
+          { label: "Detonado Completo", url: "https://www.zeldadungeon.net/echoes-of-wisdom-walkthrough/" },
+          { label: "Lista de Echoes", url: "https://www.zeldadungeon.net/echoes-of-wisdom-walkthrough/echoes/" }
+        ]
+      }
+    ];
+
+    const form = document.getElementById("search-form");
+    const input = document.getElementById("search-input");
+    const btnSearch = document.getElementById("btn-search");
+    const btnAll = document.getElementById("btn-all");
+    const resultsContainer = document.getElementById("results-container");
+    const themeToggle = document.getElementById("theme-toggle");
+    const secretBanner = document.getElementById("secret-banner");
+    const rupeeCountEl = document.getElementById("rupee-count");
+    const naviBtn = document.getElementById("navi-btn");
+    const triforceEl = document.getElementById("triforce-easter-egg");
+
+    let rupees = 0;
+
+    function addRupees(amount) {
+      rupees += amount;
+      rupeeCountEl.textContent = String(rupees).padStart(3, "0");
+    }
+
+    // Sintetizador Web Audio API: Som clássico de "Segredo Descoberto" de Zelda!
+    function playZeldaSecretSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        // Notas do jingle clássico: G5, F#5, D#5, A4, G#4, E5, G#5, C6
+        const notes = [783.99, 739.99, 622.25, 440.00, 415.30, 659.25, 830.61, 1046.50];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.11);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.11);
+          osc.stop(ctx.currentTime + i * 0.11 + 0.19);
+        });
+      } catch (e) {
+        // Ignora caso o navegador bloqueie áudio
+      }
+    }
+
+    function triggerSecret(message, reward = 20) {
+      secretBanner.style.display = "block";
+      secretBanner.innerHTML = `✨ <strong>SEGREDO DESCOBERTO!</strong><br>${message}`;
+      addRupees(reward);
+      playZeldaSecretSound();
+    }
+
+    // Easter Egg 1: Clique na Triforce
+    triforceEl.addEventListener("click", () => {
+      triggerSecret("Você despertou o Poder, a Sabedoria e a Coragem da Triforce! (+50 Rupees)", 50);
+    });
+
+    // Easter Egg 2: Fada Navi
+    const naviQuotes = [
+      "Hey! Listen! Já pegou todas as Korok Seeds ou ainda falta alguma?",
+      "Watch out! O Templo da Água em Ocarina of Time exige paciência!",
+      "Hello! Dica secreta: digite 'ZELDA' ou 'KOROK' na barra de pesquisa!",
+      "Hey! Você sabia que a Master Sword repousa na Floresta Korok?",
+      "Listen! Salve seu progresso antes de enfrentar o Ganon!"
+    ];
+    let naviIndex = 0;
+
+    naviBtn.addEventListener("click", () => {
+      secretBanner.style.display = "block";
+      secretBanner.innerHTML = `🧚 <strong>Navi diz:</strong> "${naviQuotes[naviIndex]}"`;
+      naviIndex = (naviIndex + 1) % naviQuotes.length;
+      addRupees(5);
+    });
+
+    // Alternar Tema Sheikah Slate / Pergaminho
+    function applyTheme(isSheikah) {
+      document.body.classList.toggle("sheikah-mode", isSheikah);
+      themeToggle.textContent = isSheikah ? "📜 Modo Pergaminho" : "👁️ Modo Sheikah Slate";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const isSheikah = !document.body.classList.contains("sheikah-mode");
+      applyTheme(isSheikah);
+    });
+
+    // Renderizar Jogos
+    function renderResults(list, queryLabel = "") {
+      resultsContainer.innerHTML = "";
+
+      if (list.length === 0) {
+        resultsContainer.innerHTML = `
+          <p class="results-count">Nenhum pergaminho encontrado para "<strong>${queryLabel}</strong>". Tente buscar por "Ocarina", "Breath", "Tears" ou "Majora".</p>
+        `;
+        return;
+      }
+
+      const countEl = document.createElement("p");
+      countEl.className = "results-count";
+      countEl.textContent = `▲ ${list.length} Pergaminho(s) encontrado(s) na Biblioteca de Hyrule:`;
+      resultsContainer.appendChild(countEl);
+
+      list.forEach((game) => {
+        const card = document.createElement("article");
+        card.className = "result-card";
+
+        const linksHTML = game.links
+          .map(
+            (link) =>
+              `<a href="${link.url}" target="_blank" rel="noopener" onclick="addRupees(10)">📜 ${link.label}</a>`
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="result-meta">Relíquia: ${game.console}</div>
+          <a class="result-title" href="${game.links[0].url}" target="_blank" rel="noopener" onclick="addRupees(10)">${game.title}</a>
+          <p class="result-desc">${game.desc}</p>
+          <div class="result-links">${linksHTML}</div>
+        `;
+
+        resultsContainer.appendChild(card);
+      });
+    }
+
+    // Easter Eggs na Barra de Busca
+    function checkSearchEasterEggs(rawQuery) {
+      const q = rawQuery.trim().toUpperCase();
+      if (q === "ZELDA") {
+        triggerSecret("Second Quest ativada! Os monstros ficaram mais fortes e os tesouros mudaram de lugar! (+100 Rupees)", 100);
+        return true;
+      }
+      if (q === "KOROK" || q === "YAHAHA") {
+        triggerSecret("🌱 Yahaha! Você me encontrou! Toma aqui uma Korok Seed dourada! (+30 Rupees)", 30);
+        return true;
+      }
+      if (q === "TRIFORCE") {
+        triggerSecret("▲ Poder, Sabedoria e Coragem reunidos! (+50 Rupees)", 50);
+        return true;
+      }
+      if (q === "LINK") {
+        triggerSecret("🗡️ 'HYAAAH! HUT! KYAAAH!' — O Herói do Tempo está pronto para a batalha! (+25 Rupees)", 25);
+        return true;
+      }
+      return false;
+    }
+
+    function filterGames() {
+      const rawQuery = input.value.trim();
+      const query = rawQuery.toLowerCase();
+
+      if (!query) {
+        showAllGames();
+        return;
+      }
+
+      const foundEgg = checkSearchEasterEggs(rawQuery);
+      if (!foundEgg) {
+        secretBanner.style.display = "none";
+        addRupees(5);
+      }
+
+      const filtered = zeldaGames.filter(
+        (g) =>
+          g.title.toLowerCase().includes(query) ||
+          g.console.toLowerCase().includes(query) ||
+          g.desc.toLowerCase().includes(query)
+      );
+
+      renderResults(filtered, rawQuery);
+    }
+
+    function quickSearch(term) {
+      input.value = term;
+      filterGames();
+    }
+
+    function showAllGames() {
+      input.value = "";
+      secretBanner.style.display = "none";
+      renderResults(zeldaGames);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      filterGames();
+    });
+
+    btnSearch.addEventListener("click", filterGames);
+    btnAll.addEventListener("click", showAllGames);
+
+    // Inicia exibindo os pergaminhos
+    showAllGames();
+  </script>
+</body>
+</html>
